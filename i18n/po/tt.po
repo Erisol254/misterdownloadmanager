@@ -5602,6 +5602,11 @@ msgstr "Мин Mister Download Manager белән йөклим: тиз, бушл
 msgid "Iceland"
 msgstr "Исландия"
 
+#. text in settingsio.rs
+#. Options → Export / Import settings: the kind of file the Import dialog also lists: Internet Download Manager's settings exported from the registry (.reg)
+msgid "IDM settings (registry file)"
+msgstr ""
+
 #. text in the Options window; text in settingsnames.rs
 msgid "If a duplicate download link is added:"
 msgstr "Әгәр кабатланган йөкләү сылтамасы өстәлсә:"
@@ -5646,6 +5651,12 @@ msgstr "Йөкләүләр исемлеген импортлау"
 #. the trailing ... means it is still going on: keep it
 msgid "Import from a file..."
 msgstr "Файлдан импортлау..."
+
+#. text in settingsio.rs
+#. button: Options → Export / Import settings: reads Internet Download Manager's settings (from Windows' registry, or a .reg file of them), then shows what they change
+#. the trailing ... means it is still going on: keep it
+msgid "Import from IDM..."
+msgstr ""
 
 #. text in the Options window; text in settingsio.rs
 #. window title: the settings an import would change, shown before they are applied
@@ -5843,6 +5854,11 @@ msgstr "Видео коралы урнаштырыла…"
 #. Import settings: View → Interface size, a percentage
 msgid "Interface size"
 msgstr "Интерфейс үлчәме"
+
+#. text in settingsio.rs
+#. Options → Export / Import settings → Import from IDM: Internet Download Manager's settings aren't in this Windows account
+msgid "Internet Download Manager's settings weren't found for this Windows account. If you have them in a .reg file, choose it with Import from a file."
+msgstr ""
 
 #. text in the Options window; text in phoneoptions.rs
 #. Options → Archives: where extracted files go
@@ -13219,6 +13235,11 @@ msgstr "бу программа {name} түгел"
 #. a download's Connection settings → Proxy: the proxy typed in the box beside
 msgid "This proxy:"
 msgstr "Бу прокси:"
+
+#. text in settingsio.rs
+#. Options → Export / Import settings: a .reg file was picked, but it doesn't hold Internet Download Manager's settings (the key HKEY_CURRENT_USER\\Software\\DownloadManager)
+msgid "This registry file doesn't hold Internet Download Manager's settings. Export the key HKEY_CURRENT_USER\\Software\\DownloadManager with Registry Editor, then import that file."
+msgstr ""
 
 #. text in crashui.rs
 #. crash report window: the crash relay didn't take the automatic report; the browser's way (Send on GitHub) is offered instead

@@ -1146,6 +1146,26 @@ impl OptionsDialog {
                     2,
                 );
                 let (import, paste) = two_buttons(IMPORT_FILE, PASTE_TEXT, 132.0 + grown, ui);
+                // Import from IDM: Internet Download Manager's settings, for people moving from
+                // it (idmsettings.rs), on a row of its own under them.
+                let idm = {
+                    let label = crate::settingsio::FROM_IDM;
+                    let row =
+                        winui::button_row_from_left(&p, &[(label, 14.0, 160.0)], 8.0, 416.0, 260.0);
+                    winui::button_light(
+                        ui,
+                        r(o, row[0].0, 162.0 + grown, row[0].1, 23.0),
+                        label,
+                        if busy {
+                            ButtonKind::Disabled
+                        } else {
+                            ButtonKind::Normal
+                        },
+                        false,
+                    )
+                    .clicked()
+                };
+                grown += 30.0;
                 grown += beyond(
                     winui::paragraph(
                         &p,
@@ -1169,6 +1189,9 @@ impl OptionsDialog {
                 }
                 if paste {
                     self.transfer.paste();
+                }
+                if idm {
+                    self.transfer.import_idm(ui.ctx(), &current);
                 }
                 // What the last one did, or that an import is being read.
                 let said = if busy {

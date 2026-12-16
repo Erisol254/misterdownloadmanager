@@ -1305,16 +1305,35 @@ pub fn note_text(note: &Note) -> String {
     }
 }
 
-/// The settings file at `path`, as text: no more than a settings file could be and one byte,
-/// so a larger file is said to be too large ([`read`]) rather than not settings.
+/// The settings file at `path`, as text: no more than an IDM `.reg` export could be and one
+/// byte (MDM's own settings are far smaller: [`read`] says a larger one is too large rather than
+/// not settings). UTF-16 is read as Windows' `.reg` files are written.
 pub fn read_file(path: &Path) -> std::io::Result<String> {
     use std::io::Read as _;
     let mut bytes = Vec::new();
     std::fs::File::open(path)?
-        .take(MAX_BYTES + 1)
+        .take(crate::idmsettings::MAX_BYTES + 1)
         .read_to_end(&mut bytes)?;
-    Ok(String::from_utf8_lossy(&bytes).into_owned())
+    Ok(crate::idmsettings::decode(&bytes))
 }
+
+/// `text` reviewed against `current`: MDM's own settings, or Internet Download Manager's in a
+/// `.reg` file (idmsettings.rs).
+fn review_text(current: &Settings, text: &str) -> Result<Review, String> {
+    if crate::idmsettings::looks_like_reg(text) {
+        return crate::idmsettings::incoming(text, current)
+            .map(|incoming| review(current, &incoming, &Here::this_computer()))
+            .ok_or_else(|| crate::i18n::t(NOT_IDM).to_owned());
+    }
+    read(text)
+        .map(|incoming| review(current, &incoming, &Here::this_computer()))
+        .map_err(|r| r.text().to_owned())
+}
+
+// i18n: Options → Export / Import settings: a .reg file was picked, but it doesn't hold Internet Download Manager's settings (the key HKEY_CURRENT_USER\Software\DownloadManager)
+const NOT_IDM: &str = crate::i18n::mark(
+    "This registry file doesn't hold Internet Download Manager's settings. Export the key HKEY_CURRENT_USER\\Software\\DownloadManager with Registry Editor, then import that file.",
+);
 
 #[cfg_attr(not(any(target_os = "android", test)), allow(dead_code))]
 /// `path`, or when `taken` says it is, the first `name (2).json`, `name (3).json`... that isn't
@@ -1363,11 +1382,29 @@ pub fn start_review(
             }),
             (None, None) => Ok(String::new()),
         };
-        let out = text.and_then(|t| {
-            read(&t)
-                .map(|incoming| review(&current, &incoming, &Here::this_computer()))
-                .map_err(|r| r.text().to_owned())
-        });
+        let out = text.and_then(|t| review_text(&current, &t));
+        let _ = tx.send(out);
+        ctx.request_repaint();
+    });
+    rx
+}
+
+/// Import from IDM on Windows: IDM's settings read from this computer's registry and reviewed
+/// against `current`, beside the window's thread, as [`start_review`] does a file.
+#[cfg(windows)]
+pub fn start_idm_review(ctx: &egui::Context, current: &Settings) -> Pending {
+    let (tx, rx) = std::sync::mpsc::channel();
+    let current = current.clone();
+    let ctx = ctx.clone();
+    crate::launch::spawn("idm settings import", move || {
+        let out = match crate::win32::idm_settings() {
+            Some(bytes) => review_text(&current, &crate::idmsettings::decode(&bytes)),
+            // i18n: Options → Export / Import settings → Import from IDM: Internet Download Manager's settings aren't in this Windows account
+            None => Err(crate::i18n::t(
+                "Internet Download Manager's settings weren't found for this Windows account. If you have them in a .reg file, choose it with Import from a file.",
+            )
+            .to_owned()),
+        };
         let _ = tx.send(out);
         ctx.request_repaint();
     });
@@ -1410,9 +1447,32 @@ impl Transfer {
         crate::winui::start_pick(ctx, PICK_IMPORT, move || {
             crate::winui::file_dialog(&title)
                 .add_filter("JSON", &["json", "txt"])
+                // i18n: Options → Export / Import settings: the kind of file the Import dialog also lists: Internet Download Manager's settings exported from the registry (.reg)
+                .add_filter(crate::i18n::t("IDM settings (registry file)"), &["reg"])
                 .add_filter(crate::i18n::t("All files"), &["*"])
                 .pick_file()
         });
+    }
+
+    /// Import from IDM: on Windows, IDM's settings read from the registry; elsewhere (where IDM
+    /// doesn't run, its settings come from Windows as a file) the open dialog for its `.reg` file.
+    pub fn import_idm(&mut self, ctx: &egui::Context, s: &Settings) {
+        self.said.clear();
+        #[cfg(windows)]
+        {
+            self.pending = Some(start_idm_review(ctx, s));
+        }
+        #[cfg(not(windows))]
+        {
+            let _ = s;
+            let title = crate::i18n::t("Import settings").to_owned();
+            crate::winui::start_pick(ctx, PICK_IMPORT, move || {
+                crate::winui::file_dialog(&title)
+                    .add_filter(crate::i18n::t("IDM settings (registry file)"), &["reg"])
+                    .add_filter(crate::i18n::t("All files"), &["*"])
+                    .pick_file()
+            });
+        }
     }
 
     /// Copy as text.
@@ -1541,6 +1601,8 @@ pub const COPY_TEXT: &str = crate::i18n::mark("Copy as text");
 pub const IMPORT_FILE: &str = crate::i18n::mark("Import from a file...");
 // i18n: button (and the phone's row): Options → Export / Import settings: reads settings copied as text from the clipboard, then shows what they change
 pub const PASTE_TEXT: &str = crate::i18n::mark("Paste text");
+// i18n: button: Options → Export / Import settings: reads Internet Download Manager's settings (from Windows' registry, or a .reg file of them), then shows what they change
+pub const FROM_IDM: &str = crate::i18n::mark("Import from IDM...");
 
 // The review's two groups' headings, the same on the desktop and the phone; each ticks or
 // unticks its group's changes (#2600).

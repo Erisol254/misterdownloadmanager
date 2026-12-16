@@ -14469,3 +14469,35 @@ pub fn network_state() -> Option<crate::metered::NetState> {
 pub fn network_state() -> Option<crate::metered::NetState> {
     None
 }
+
+/// Options → Export / Import settings → Import from IDM (idmsettings.rs): Internet Download
+/// Manager's settings for this Windows account, `HKEY_CURRENT_USER\Software\DownloadManager`, as
+/// a `.reg` file's bytes. Windows' own `reg export` writes them (the export IDM's FAQ asks for,
+/// so the same reader serves a file the person made), to a file of ours that is removed after.
+/// None when the key isn't there (IDM never ran in this account) or Windows' reg can't run.
+pub fn idm_settings() -> Option<Vec<u8>> {
+    let dir = std::env::temp_dir();
+    let file = dir.join(format!("mdm-idm-settings-{}.reg", std::process::id()));
+    let reg = std::env::var_os("SystemRoot")
+        .map(|root| std::path::PathBuf::from(root).join(r"System32\reg.exe"))
+        .filter(|p| p.is_file())
+        .unwrap_or_else(|| "reg.exe".into());
+    let mut cmd = std::process::Command::new(reg);
+    cmd.args(["export", &format!(r"HKCU\{}", crate::idmsettings::KEY)])
+        .arg(&file)
+        .arg("/y")
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    no_console(&mut cmd);
+    let ok = cmd.status().map(|s| s.success()).unwrap_or(false);
+    let bytes = ok
+        .then(|| std::fs::read(&file).ok())
+        .flatten()
+        .filter(|b| (b.len() as u64) <= crate::idmsettings::MAX_BYTES);
+    let _ = std::fs::remove_file(&file);
+    if !ok {
+        tracing::info!("IDM settings: not exported (no IDM key in this account, or reg failed)");
+    }
+    bytes
+}

@@ -979,6 +979,11 @@ Released on 2026-12-14: everything below is in version 0.6.0.
   that run a program unticked), on each group's heading and on each entry of a list (one site rule
   from a file, not the rest); **Apply** makes only those ticked and says how many; on the phone too
   ([#2600](https://github.com/anefzaoui/misterdownloadmanager/issues/2600))
+- ✅ Import settings from IDM: **Options → Export / Import... → Import from IDM...** reads
+  Internet Download Manager's settings from the Windows account (or a `.reg` export of them, on
+  any system): the main and category folders, the categories' file types and sites, your own
+  categories, the file types and excluded sites, connections per download and the clipboard;
+  every change shown in the import's review before it is made
 - ✅ Tests: the browser popup's icon test waits for the system's answer instead of a 5-second clock
 
 - ✅ Android browser: a site's own "open in the app" page that can't open the app by itself takes

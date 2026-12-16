@@ -174,6 +174,17 @@ computer, or back after a fresh install:
 - **Copy as text** puts the same settings on the clipboard as text, to paste in a chat, a mail or
   a note, and **Paste text** reads them back in the other MDM: no file needed to move a home setup
   to a work PC. A pasted message with words around the settings is fine.
+- **Import from IDM...** brings your settings from Internet Download Manager, if you are moving
+  from it. On Windows MDM reads them from your Windows account, where IDM keeps them; on another
+  computer, or for a copy you saved, export the key `HKEY_CURRENT_USER\Software\DownloadManager`
+  in Registry Editor (**File → Export**, or `reg export "HKCU\Software\DownloadManager"
+  idm-settings.reg` in a command prompt) and choose that `.reg` file with **Import from a file...**.
+  MDM takes: the main download folder (**General**'s), each category's folder and file types (and
+  its sites, when it takes files from some sites only), your own categories, the file types MDM
+  takes from the browser, the sites it leaves to the browser (added to MDM's own), the number of
+  connections per download and whether the clipboard is watched for links. Nothing else is read:
+  not IDM's registration, passwords or download list (**Tasks → Import → From IDM export file...**
+  brings the list).
 
 Importing never changes anything by itself. MDM first shows every setting the import would change,
 its value now and the new one, and **Cancel** makes none. The settings that run a program (7-Zip,

@@ -49,6 +49,7 @@ mod hold;
 mod hotkey;
 mod i18n;
 mod icons;
+mod idmsettings;
 mod interrupted;
 mod langpick;
 mod launch;
