@@ -55,7 +55,7 @@ Its archive's test found files in it that don't read back whole ([Testing archiv
 
 ## The browser doesn't send downloads to MDM
 
-1. Was MDM installed with the setup, with **Set up browser integration** ticked? A portable copy can't take browser downloads. Run the setup again to add it.
+1. Was MDM installed with the setup, with **Set up browser integration** ticked? A portable copy takes browser downloads once connected with **Set it up** in **Options → General → Test browser integration** ([Portable mode](portable.md#browser-extension)). Otherwise run the setup again to add it.
 2. Is the extension loaded and turned on? Look for **Mister Download Manager** on the browser's extensions page. In Firefox, install it from addons.mozilla.org: a temporary add-on is gone after a restart. See [Browser integration](browser-integration.md).
 3. Is **Options → General → Use advanced browser integration** on, and your browser ticked under **Capture downloads from the following browsers**?
 4. Is the file's type in **Options → File types**? Only listed types are taken automatically. **Download with Mister Download Manager** on the right-click menu takes any link.

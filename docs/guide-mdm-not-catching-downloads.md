@@ -12,7 +12,7 @@ Usually the browser add-on isn't installed or turned on, the file's type isn't o
 4. **Is browser integration on in MDM?** In **Options → General**, **Use advanced browser integration** must be ticked, and your browser ticked under **Capture downloads from the following browsers**.
 5. **Is the file's type on the list?** MDM takes only the types listed in **Options → File types → Automatically start downloading the following file types**. Add the type (for example `EPUB`), or put a single `*` there to take every file that has an extension.
 6. **Is the site left to the browser?** Look in **Options → File types → Don't start downloading automatically from the following sites**, and on the add-on popup's **This page** tab (**Never take downloads from**).
-7. **On Windows, was MDM installed with the setup?** A portable copy can't take downloads from the browser. Run the setup, with **Set up browser integration (Chrome, Edge, Brave, Firefox)** ticked.
+7. **On Windows, was MDM installed with the setup?** A portable copy takes them once connected: **Options → General → Test browser integration → Set it up** (see [Portable mode](portable.md#browser-extension)). Otherwise run the setup, with **Set up browser integration (Chrome, Edge, Brave, Firefox)** ticked.
 
 ![Options, General, with Use advanced browser integration and the list of browsers ringed](images/help/howto-notcatching-general.webp)
 *Use advanced browser integration must be ticked, and your browser too.*
