@@ -13236,7 +13236,7 @@ msgid "This is not a torrent file."
 msgstr "ഇതൊരു ടോറന്റ് ഫയലല്ല."
 
 #. text in extension.rs
-#. a check of Test browser integration: a portable copy can't be connected
+#. a check of Test browser integration: this is the copy installed with the setup
 msgid "This is the installed copy, not a portable one"
 msgstr "ഇത് ഇൻസ്റ്റാൾ ചെയ്ത കോപ്പിയാണ്, പോർട്ടബിൾ കോപ്പിയല്ല"
 
@@ -13299,6 +13299,11 @@ msgstr "ഈ പേജ് ലോഡ് ചെയ്യാനായില്ല: {
 #. a start's notice in a portable copy (one that keeps its list and settings in a "data" folder next to it): that folder can't be written (a write-protected USB stick, or a folder such as Program Files); {folder} and {place} = folders' paths
 msgid "This portable copy can't write to its data folder ({folder}): the drive may be write-protected, or the folder is one only administrators can change, such as Program Files. MDM keeps its list and settings in {place} for now. To keep them next to MDM, move it to a folder you can write to, or turn off the drive's write protection."
 msgstr "ഈ പോർട്ടബിൾ പകർപ്പിന് അതിന്റെ ഡാറ്റ ഫോൾഡറിലേക്ക് ({folder}) എഴുതാനാകില്ല: ഡ്രൈവ് റൈറ്റ്-പ്രൊട്ടക്റ്റ് ചെയ്‌തതാകാം, അല്ലെങ്കിൽ ഫോൾഡർ Program Files പോലെ അഡ്മിനിസ്ട്രേറ്റർമാർക്ക് മാത്രം മാറ്റാനാകുന്ന ഒന്നാകാം. MDM തൽക്കാലം അതിന്റെ ലിസ്റ്റും ക്രമീകരണങ്ങളും {place}-ൽ സൂക്ഷിക്കുന്നു. അവ MDM-ന് സമീപം തന്നെ സൂക്ഷിക്കാൻ, നിങ്ങൾക്ക് എഴുതാനാകുന്ന ഒരു ഫോൾഡറിലേക്ക് ഇത് മാറ്റുക, അല്ലെങ്കിൽ ഡ്രൈവിന്റെ റൈറ്റ്-പ്രൊട്ടക്ഷൻ ഓഫാക്കുക."
+
+#. text in extension.rs
+#. a check of Test browser integration: a portable copy is connected to the browsers only once the person asks (Set it up), as it then writes to this Windows account's settings
+msgid "This portable copy is connected to the browsers"
+msgstr ""
 
 #. text in the Options window
 #. Options → Accounts: a portable copy (it writes nothing outside its folder) keeps the sign-ins in its own settings, encrypted so that only this Windows account can read them

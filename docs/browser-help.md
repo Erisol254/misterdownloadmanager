@@ -4,7 +4,7 @@
 
 When the browser can't hand a download to MDM, it keeps the download itself, so nothing is lost. The extension's toolbar button then shows a red **!**. Click it to see what's wrong, then **How to fix it** brings you to the matching section below.
 
-To check MDM's side, open **Options → General** in MDM and click **Test browser integration...**. It checks that browser integration is on, that this is the installed copy, that the browsers can find MDM, and which browsers' extension has connected; **How to fix it** opens the section for the first that fails.
+To check MDM's side, open **Options → General** in MDM and click **Test browser integration...**. It checks that browser integration is on, that this is the installed copy (or a portable copy you connected), that the browsers can find MDM, and which browsers' extension has connected; **How to fix it** opens the section for the first that fails.
 
 ## MDM isn't installed, or browser integration isn't set up {#not-installed}
 
@@ -12,7 +12,7 @@ The browser can't find the small helper program it talks to. It is registered wh
 
 1. Install MDM with the setup from [the download page](https://misterdownloadmanager.com/download.html), and keep **Set up browser integration** ticked.
 2. Already installed? Open MDM, then **Options → General → Test browser integration**, and click **Set it up** if it offers to.
-3. The portable copy can't be connected: it writes nothing outside its own folder. Use the installed copy for browser integration. See [Portable mode](portable.md).
+3. The portable copy is connected only when you ask, as it then writes to your Windows account's settings: see [The portable copy isn't connected](#portable).
 4. **Started MDM from inside a zip?** WinRAR, 7-Zip and Windows itself run a program from inside a zip by unpacking it to a temporary folder, which they delete afterwards. A copy run that way can't be connected (**Test browser integration** says **This copy runs from a temporary folder that will be deleted**): unzip it to a folder of its own first. Older versions of MDM did set browser integration up from there, and left the browsers looking for a copy that was gone (**The browsers are set up for a copy that is gone**). Start your installed MDM, up to date, once: it takes browser integration back by itself.
 5. **Edge (or another browser) says "Specified native messaging host not found", though the registry entry looks right?** On 64-bit Windows the browsers read the registry's 32-bit part (`HKLM\Software\WOW6432Node\…`) before the entry you find under `HKLM\Software\…`, and take the first one there, even one that leads to a copy that is gone. **Test browser integration** says **An older registry entry is in the way**, with that entry: click **Set it up** to give your account an entry of its own, which the browsers read before it. MDM also does that by itself at its start when that entry leads nowhere, and its setup for everyone removes it.
 6. On Linux and macOS, MDM sets browser integration up itself each time it starts: start MDM once. **Test browser integration** says what went wrong if it couldn't, such as **The helper program the browsers start is missing**: **Set it up** puts it back.
@@ -20,6 +20,10 @@ The browser can't find the small helper program it talks to. It is registered wh
 8. **Zen, Helium, Brave Origin or another browser built on Firefox or Chromium, as your only browser on Linux or macOS?** Older versions of MDM set browser integration up only for the browsers they knew; the current one also knows Brave Origin and the Beta, Dev and Nightly versions of Brave, Chrome and Edge. Update MDM and start it once.
 9. **The AppImage on Linux:** the AppImage's files are gone once it quits, so MDM keeps a copy of its helper program in its data folder (`~/.local/share/misterdownloadmanager/browser-host`) and points the browsers there. Start MDM once after moving or renaming the AppImage, or after an AppImage manager (Gear Lever, AppImageLauncher and the like) moved it, so the helper knows where to start it from.
 10. **Zen on Windows:** Zen 1.21.15b and later have a bug of their own that keeps add-ons from reaching their helper program ([zen-browser/desktop#15432](https://github.com/zen-browser/desktop/issues/15432)), with any add-on that uses one. Until Zen fixes it, Zen 1.21.14b works.
+
+## The portable copy isn't connected {#portable}
+
+A portable copy writes nothing outside its own folder until you ask, so the browsers don't know it at first. To connect it: **Options → General → Test browser integration...**, then **Set it up** next to **This portable copy is connected to the browsers**. It registers the copy's helper for your Windows account (no administrator rights needed), and MDM points the browsers at the copy again at each start when it was moved. Add the extension to the browser and restart it. See [Portable mode](portable.md#browser-extension), which also says how to disconnect it.
 
 ## MDM didn't start in time {#not-running}
 

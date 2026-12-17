@@ -13229,7 +13229,7 @@ msgid "This is not a torrent file."
 msgstr "Questo non è un file torrent."
 
 #. text in extension.rs
-#. a check of Test browser integration: a portable copy can't be connected
+#. a check of Test browser integration: this is the copy installed with the setup
 msgid "This is the installed copy, not a portable one"
 msgstr "Questa è la copia installata, non una copia portatile"
 
@@ -13292,6 +13292,11 @@ msgstr "Impossibile caricare questa pagina: {error}"
 #. a start's notice in a portable copy (one that keeps its list and settings in a "data" folder next to it): that folder can't be written (a write-protected USB stick, or a folder such as Program Files); {folder} and {place} = folders' paths
 msgid "This portable copy can't write to its data folder ({folder}): the drive may be write-protected, or the folder is one only administrators can change, such as Program Files. MDM keeps its list and settings in {place} for now. To keep them next to MDM, move it to a folder you can write to, or turn off the drive's write protection."
 msgstr "Questa copia portatile non può scrivere nella sua cartella dei dati ({folder}): l'unità potrebbe essere protetta da scrittura, oppure la cartella è modificabile solo dagli amministratori, come Programmi. Per ora MDM conserva l'elenco e le impostazioni in {place}. Per mantenerli insieme a MDM, spostalo in una cartella in cui puoi scrivere oppure disattiva la protezione da scrittura dell'unità."
+
+#. text in extension.rs
+#. a check of Test browser integration: a portable copy is connected to the browsers only once the person asks (Set it up), as it then writes to this Windows account's settings
+msgid "This portable copy is connected to the browsers"
+msgstr ""
 
 #. text in the Options window
 #. Options → Accounts: a portable copy (it writes nothing outside its folder) keeps the sign-ins in its own settings, encrypted so that only this Windows account can read them

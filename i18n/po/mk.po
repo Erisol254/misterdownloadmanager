@@ -13236,7 +13236,7 @@ msgid "This is not a torrent file."
 msgstr "Ова не е торент датотека."
 
 #. text in extension.rs
-#. a check of Test browser integration: a portable copy can't be connected
+#. a check of Test browser integration: this is the copy installed with the setup
 msgid "This is the installed copy, not a portable one"
 msgstr "Ова е инсталирана копија, а не пренослива"
 
@@ -13299,6 +13299,11 @@ msgstr "Оваа страница не можеше да се вчита: {error
 #. a start's notice in a portable copy (one that keeps its list and settings in a "data" folder next to it): that folder can't be written (a write-protected USB stick, or a folder such as Program Files); {folder} and {place} = folders' paths
 msgid "This portable copy can't write to its data folder ({folder}): the drive may be write-protected, or the folder is one only administrators can change, such as Program Files. MDM keeps its list and settings in {place} for now. To keep them next to MDM, move it to a folder you can write to, or turn off the drive's write protection."
 msgstr "Ова преносливо издание не може да запишува во својата папка со податоци ({folder}): уредот можеби е заштитен од запишување или папката може да ја менуваат само администратори, како што е Program Files. MDM засега ги чува својот список и поставките во {place}. За да ги чувате веднаш до MDM, преместете го во папка во која може да запишувате или исклучете ја заштитата од запишување на уредот."
+
+#. text in extension.rs
+#. a check of Test browser integration: a portable copy is connected to the browsers only once the person asks (Set it up), as it then writes to this Windows account's settings
+msgid "This portable copy is connected to the browsers"
+msgstr ""
 
 #. text in the Options window
 #. Options → Accounts: a portable copy (it writes nothing outside its folder) keeps the sign-ins in its own settings, encrypted so that only this Windows account can read them

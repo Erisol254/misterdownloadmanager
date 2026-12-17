@@ -10,7 +10,7 @@ The portable copy of MDM runs from any folder, including a USB stick, without in
 
 - The download list, settings, helpers for video and galleries (yt-dlp, ffmpeg, gallery-dl; the zip's own ffmpeg, in its `ffmpeg` folder, is put there at the first start), torrent data, your [theme files](themes.md) (`data\themes`) and the logs are kept in `data`, not in your Windows profile.
 - Passwords (Sites Logins, the proxy's, debrid accounts) stay in `data` too, instead of in Windows Credential Manager. They are sealed for your Windows account: on another computer, or another account, type them again (and sign in to a debrid account again).
-- Nothing is written to the registry.
+- Nothing is written to the registry, unless you ask: connecting the copy to your browsers (below) and opening torrents with MDM each write a little for your Windows account.
 
 Delete the `data` folder (or make it read-only) and the same copy behaves like the plain zip: it keeps its data in `%APPDATA%\misterdownloadmanager`.
 
@@ -26,8 +26,20 @@ On the first start MDM asks for the language; see [Languages](languages.md).
 
 - **Downloads still go to the computer's Downloads folder** unless you change it. To keep them with MDM, set each category's folder in **Options → Save to**. [Carry MDM on a USB stick](guide-usb-stick.md) shows how.
 - **Launch Mister Download Manager on startup** in **Options → General** is greyed: starting with Windows needs the registry.
-- **Browser integration needs the installer.** The browser finds MDM's helper through the registry, so a portable copy can't take downloads from the browser. Use **Add URL**, the clipboard or the drop target instead (see [Adding downloads](adding-downloads.md)).
+- **Browser integration is your choice.** The browser finds MDM's helper through the registry, so a portable copy takes downloads from the browser only once you connect it (see [Use the browser extension](#browser-extension) below). Until then, use **Add URL**, the clipboard or the drop target (see [Adding downloads](adding-downloads.md)).
 - **Tasks → Torrent settings → Open magnet links and .torrent files with Mister Download Manager** does write to the registry, for your Windows account only. Leave it off to keep the portable copy registry-free.
+
+## Use the browser extension {#browser-extension}
+
+The portable copy can take downloads from your browsers as the installed one does:
+
+1. In MDM, open **Options → General** and click **Test browser integration...**.
+2. Next to **This portable copy is connected to the browsers**, click **Set it up**.
+3. Add the extension to your browsers, as in [Browser integration](browser-integration.md), and restart them.
+
+**Set it up** registers the copy's helper program (`misterdownloadmanager-nmhost.exe`, next to `misterdownloadmanager.exe`) with Chrome, Edge, Brave, Firefox and the other browsers, for your Windows account only: a few entries under `HKEY_CURRENT_USER`, and nothing that needs administrator rights. It remembers that you asked in a file in `data` (`browser-integration`), so when the copy moves (another folder, or a USB stick that gets another drive letter), its next start points the browsers at it again. On another computer, click **Set it up** there too: each computer's browsers are connected on their own.
+
+To disconnect it, run `misterdownloadmanager-nmhost.exe --unregister` from the copy's folder (in a command prompt opened there): it removes the browsers' entries and the file in `data`. An installed MDM, if you have one, takes the browsers back at its next start by itself.
 
 ## Moving between computers
 

@@ -13236,7 +13236,7 @@ msgid "This is not a torrent file."
 msgstr "ही टॉरेंट फाइल न्हय."
 
 #. text in extension.rs
-#. a check of Test browser integration: a portable copy can't be connected
+#. a check of Test browser integration: this is the copy installed with the setup
 msgid "This is the installed copy, not a portable one"
 msgstr "ही स्थापीत प्रत आसा, पोर्टेबल न्हय"
 
@@ -13299,6 +13299,11 @@ msgstr "हें पान लोड करूंक शकलें ना: {e
 #. a start's notice in a portable copy (one that keeps its list and settings in a "data" folder next to it): that folder can't be written (a write-protected USB stick, or a folder such as Program Files); {folder} and {place} = folders' paths
 msgid "This portable copy can't write to its data folder ({folder}): the drive may be write-protected, or the folder is one only administrators can change, such as Program Files. MDM keeps its list and settings in {place} for now. To keep them next to MDM, move it to a folder you can write to, or turn off the drive's write protection."
 msgstr "ही पोर्टेबल प्रत तिच्या डेटा फोल्डरांत ({folder}) बरोवंक शकना: ड्रायव्ह राइट-प्रोटेक्टेड आसूं येता, वा हें फोल्डर Program Files सारकें फकत ॲडमिनिस्ट्रेटर बदलूंक शकतात तसलें आसा. MDM तिची वळेरी आनी मांडणी सध्या {place} हातूंत दवरता. तीं MDM शेजरा दवरपा खातीर, तुमी बरोवंक शकतात अशा फोल्डरांत व्हरून दवरात, वा ड्रायव्हाचें राइट-प्रोटेक्शन बंद करात."
+
+#. text in extension.rs
+#. a check of Test browser integration: a portable copy is connected to the browsers only once the person asks (Set it up), as it then writes to this Windows account's settings
+msgid "This portable copy is connected to the browsers"
+msgstr ""
 
 #. text in the Options window
 #. Options → Accounts: a portable copy (it writes nothing outside its folder) keeps the sign-ins in its own settings, encrypted so that only this Windows account can read them

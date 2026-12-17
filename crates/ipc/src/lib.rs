@@ -680,6 +680,38 @@ pub fn portable_read_only() -> Option<PathBuf> {
     portable_folder()
 }
 
+/// The file in a portable copy's `data` folder that says the person connected it to the
+/// browsers (Test browser integration → Set it up): its helper is then registered for this user
+/// (HKCU on Windows, the home folder's host folders elsewhere), the one thing a portable copy
+/// writes outside its folder, and only when asked. Deleting the file (or `--unregister`) undoes it.
+pub const PORTABLE_BROWSERS_FILE: &str = "browser-integration";
+
+/// Whether this portable copy was connected to the browsers ([`PORTABLE_BROWSERS_FILE`]). False
+/// for an installed copy, which is always connected by its setup.
+pub fn portable_browsers() -> bool {
+    portable_dir().is_some_and(|d| d.join(PORTABLE_BROWSERS_FILE).is_file())
+}
+
+/// Connect this portable copy to the browsers, or not ([`PORTABLE_BROWSERS_FILE`]). Nothing for
+/// an installed copy.
+pub fn set_portable_browsers(on: bool) -> std::io::Result<()> {
+    let Some(dir) = portable_dir() else {
+        return Ok(());
+    };
+    let file = dir.join(PORTABLE_BROWSERS_FILE);
+    if on {
+        std::fs::write(
+            file,
+            "Mister Download Manager: this portable copy is connected to the browsers.\n",
+        )
+    } else {
+        match std::fs::remove_file(file) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+            _ => Ok(()),
+        }
+    }
+}
+
 /// Become the one running instance: an OS lock on `instance.lock` in the data folder, held for
 /// as long as the returned file lives. `None` when another instance holds it (or is starting).
 pub fn instance_lock() -> Option<std::fs::File> {

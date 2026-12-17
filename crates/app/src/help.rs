@@ -2052,7 +2052,7 @@ mod tests {
     fn linked_docs() -> Vec<String> {
         let mut docs = vec![mdm_ipc::extension::GUIDE_DOC.to_owned()];
         // The sections Options' Test browser integration opens (extension::checks' reasons).
-        for why in ["options", "not-installed"] {
+        for why in ["options", "not-installed", "portable"] {
             docs.push(mdm_ipc::extension::help_doc(why));
         }
         let calls = regex::Regex::new(r#"(?:open_page|HelpPage)\(\s*"([^"]+)""#).unwrap();

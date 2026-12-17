@@ -536,3 +536,74 @@ fn explicit_magnet_reaches_app_and_implicit_is_refused() {
     assert!(app.try_recv().is_err());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A portable copy (a `data` folder beside it) registers nothing until the person connects it
+/// (Test browser integration → Set it up writes `data/browser-integration`); then it registers
+/// for this user like an installed copy, and `--unregister` takes that back, the file with it.
+#[cfg(not(windows))]
+#[test]
+fn a_portable_copy_registers_only_once_connected() {
+    use std::os::unix::fs::PermissionsExt;
+    let home = data_dir("portable", serde_json::json!({}));
+    let (chrome, hosts) = chrome_dirs(&home);
+    std::fs::create_dir_all(&chrome).unwrap();
+    // Beside the built helper: a copy under the system's temporary folder isn't registered.
+    let folder = PathBuf::from(HOST)
+        .parent()
+        .unwrap()
+        .join(format!("portable-test-{}/MDM", std::process::id()));
+    std::fs::create_dir_all(folder.join("data")).unwrap();
+    let copy = folder.join("misterdownloadmanager-nmhost");
+    std::fs::copy(HOST, &copy).unwrap();
+    std::fs::set_permissions(&copy, std::fs::Permissions::from_mode(0o755)).unwrap();
+    let run = |arg: &str| {
+        // A program just written can't be run while another test's child, forked before the
+        // copy was closed, still holds it open (ETXTBSY): tried again until that child execs.
+        let mut tries = 0;
+        loop {
+            let out = Command::new(&copy)
+                .arg(arg)
+                .env("HOME", &home)
+                .env_remove("XDG_CONFIG_HOME")
+                .env_remove("APPDIR")
+                .env_remove("MDM_DATA_DIR")
+                .output();
+            match out {
+                Err(e) if e.kind() == std::io::ErrorKind::ExecutableFileBusy && tries < 50 => {
+                    tries += 1;
+                    std::thread::sleep(Duration::from_millis(20));
+                }
+                out => break out.unwrap(),
+            }
+        }
+    };
+    let manifest = hosts.join("com.misterdownloadmanager.host.json");
+    for arg in ["--register", "--repair"] {
+        let out = run(arg);
+        assert!(!out.status.success(), "{arg}: {out:?}");
+        assert!(
+            String::from_utf8_lossy(&out.stderr).contains("portable mode"),
+            "{arg}: {out:?}"
+        );
+        assert!(
+            !manifest.exists(),
+            "{arg}: nothing written before it is connected"
+        );
+    }
+    let marker = folder.join("data/browser-integration");
+    std::fs::write(&marker, "connected\n").unwrap();
+    let out = run("--register");
+    assert!(out.status.success(), "{out:?}");
+    let named: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&manifest).unwrap()).unwrap();
+    assert_eq!(
+        std::fs::canonicalize(named["path"].as_str().unwrap()).unwrap(),
+        std::fs::canonicalize(&copy).unwrap()
+    );
+    let out = run("--unregister");
+    assert!(out.status.success(), "{out:?}");
+    assert!(!manifest.exists(), "unregistered");
+    assert!(!marker.exists(), "no longer connected");
+    let _ = std::fs::remove_dir_all(&home);
+    let _ = std::fs::remove_dir_all(folder.parent().unwrap());
+}

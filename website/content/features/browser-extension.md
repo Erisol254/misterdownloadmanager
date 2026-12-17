@@ -66,8 +66,8 @@ extension: Firefox 115 or later takes it from addons.mozilla.org, and Chrome and
 later, Brave, Opera and Vivaldi from the Chrome Web Store, Windows 7's last browsers included. The
 browser keeps it updated.
 
-Some limits, plainly: the portable copy can't connect to a browser, since it writes nothing
-outside its folder.
+Some limits, plainly: the portable copy connects to a browser only once you ask (**Set it up**
+in Test browser integration), since it writes nothing outside its folder until then.
 
 ## More of the browser, in version 0.5.0
 

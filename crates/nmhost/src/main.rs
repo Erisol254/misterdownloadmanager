@@ -1512,11 +1512,14 @@ fn write_json(path: &std::path::Path, value: &serde_json::Value) -> Result<(), S
     .map_err(|e| format!("{}: {e}", path.display()))
 }
 
+/// A portable copy registers only once the person connected it (Test browser integration → Set
+/// it up, `mdm_ipc::PORTABLE_BROWSERS_FILE`): until then it writes nothing outside its folder.
 fn portable_refused() -> Result<(), String> {
-    if mdm_ipc::portable_dir().is_some() {
+    if mdm_ipc::portable_dir().is_some() && !mdm_ipc::portable_browsers() {
         return Err(
             "portable mode: browser integration is not registered (nothing is written outside \
-             its folder); install Mister Download Manager to use it"
+             its folder until asked); connect it with Set it up in Options → General → Test \
+             browser integration"
                 .into(),
         );
     }
@@ -1993,7 +1996,9 @@ fn main() {
     let all_users = args.iter().any(|a| a == "--all-users");
     let result = match args.first().map(String::as_str).unwrap_or_default() {
         "--register" => register(all_users),
-        "--unregister" => unregister(all_users),
+        // A portable copy is then no longer connected: its next start doesn't register it again.
+        "--unregister" => unregister(all_users)
+            .and_then(|()| mdm_ipc::set_portable_browsers(false).map_err(|e| format!("{e}"))),
         "--repair" => repair(),
         "--package-manifests" => package_manifests(args.get(1).map(String::as_str)),
         // Safari's extension has no host manifest: its app extension (tools/safari) starts this

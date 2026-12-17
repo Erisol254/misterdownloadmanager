@@ -881,7 +881,9 @@ pub fn register_browsers() {
     }
     let started = std::thread::Builder::new()
         .name("register-browsers".into())
-        .spawn(|| register_browsers_now(REGISTER_LIMIT, "--repair"));
+        .spawn(|| {
+            register_browsers_now(REGISTER_LIMIT, "--repair");
+        });
     if let Err(e) = started {
         tracing::warn!("browser integration: not set up, no thread for it: {e}");
     }
@@ -889,10 +891,12 @@ pub fn register_browsers() {
 
 /// `register_browsers` with the helper's `arg` (`--register`: Set it up, which takes the
 /// browsers from any other copy), waiting for it to finish, up to `limit` (on a thread of its
-/// own: extension::set_up). Every failure is logged and kept for Test browser integration.
-pub fn register_browsers_now(limit: std::time::Duration, arg: &str) {
+/// own: extension::set_up). Every failure is logged and kept for Test browser integration;
+/// whether it worked.
+pub fn register_browsers_now(limit: std::time::Duration, arg: &str) -> bool {
     let result = host_program().and_then(|host| crate::extension::run_host(&host, arg, limit));
     crate::extension::registered_as(&result);
+    result.is_ok()
 }
 
 /// The helper to register: beside this program, or from an AppImage its copy in the data folder

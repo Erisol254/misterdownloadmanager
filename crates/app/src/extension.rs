@@ -32,13 +32,14 @@ const ICON: f32 = 16.0;
 const SAFARI: &str = "Apple Safari";
 
 /// Whether to offer the extension at this start: browser integration on and registered (not a
-/// portable copy, which registers nothing), no browser's extension seen yet, not refused.
+/// portable copy, which registers nothing, unless it was connected), no browser's extension seen
+/// yet, not refused.
 pub fn worth_asking(settings: &crate::settings::Settings) -> bool {
     // Android: a phone's browsers take no add-on (links come through Share and Open with).
     !cfg!(target_os = "android")
         && !settings.extension_never_ask
         && settings.advanced_integration
-        && mdm_ipc::portable_dir().is_none()
+        && (mdm_ipc::portable_dir().is_none() || mdm_ipc::portable_browsers())
         && !mdm_ipc::extension::seen()
 }
 
@@ -1015,8 +1016,8 @@ pub fn temporary_copy() -> bool {
     })
 }
 
-/// At each start, on a thread of its own (not in a portable copy, which registers nothing, nor an
-/// off-screen test run, whose browsers are the person's): a browser's registration that leads
+/// At each start, on a thread of its own (not in a portable copy that wasn't connected, which
+/// registers nothing, nor an off-screen test run, whose browsers are the person's): a browser's registration that leads
 /// nowhere is repaired for this copy, one that works is left alone, whichever copy it names
 /// (#818). Linux and macOS, which have no installer step, also register with a browser that has
 /// none yet.
@@ -1025,7 +1026,9 @@ pub fn repair_at_start() {
     // one (#1688, `mdm_ipc::browsers::test_registry`: Windows only).
     let test_copy =
         crate::offscreen() && !(cfg!(windows) && mdm_ipc::browsers::test_registry().is_some());
-    if mdm_ipc::portable_dir().is_some() || test_copy {
+    // A portable copy only once it was connected (Set it up): then each start points the
+    // browsers back at it when it was moved (another drive letter for a USB stick).
+    if (mdm_ipc::portable_dir().is_some() && !mdm_ipc::portable_browsers()) || test_copy {
         return;
     }
     if temporary_copy() {
@@ -1063,11 +1066,17 @@ pub fn set_up(ctx: &egui::Context) {
     let started = std::thread::Builder::new()
         .name("set-up".into())
         .spawn(move || {
+            // A portable copy is connected first (the helper registers one only then), and
+            // left as it was when registering fails.
+            let connecting = mdm_ipc::portable_dir().is_some() && !mdm_ipc::portable_browsers();
+            if connecting && let Err(e) = mdm_ipc::set_portable_browsers(true) {
+                tracing::warn!("browser integration: portable copy not connected: {e}");
+            }
             #[cfg(unix)]
-            crate::unix::register_browsers_now(SET_UP_LIMIT, "--register");
+            let ok = crate::unix::register_browsers_now(SET_UP_LIMIT, "--register");
             #[cfg(windows)]
-            registered_as(
-                &std::env::current_exe()
+            let ok = {
+                let result = std::env::current_exe()
                     .map_err(|e| e.to_string())
                     .and_then(|exe| {
                         run_host(
@@ -1075,8 +1084,13 @@ pub fn set_up(ctx: &egui::Context) {
                             "--register",
                             SET_UP_LIMIT,
                         )
-                    }),
-            );
+                    });
+                registered_as(&result);
+                result.is_ok()
+            };
+            if connecting && !ok {
+                let _ = mdm_ipc::set_portable_browsers(false);
+            }
             SETTING_UP.store(false, Ordering::Release);
             SET_UP_DONE.fetch_add(1, Ordering::AcqRel);
             ctx.request_repaint();
@@ -1162,12 +1176,21 @@ pub fn checks(advanced: bool) -> Vec<Check> {
             "Advanced browser integration is on",
             Some("options"),
         ),
-        check(
-            mdm_ipc::portable_dir().is_none(),
-            // i18n: a check of Test browser integration: a portable copy can't be connected
-            "This is the installed copy, not a portable one",
-            Some("not-installed"),
-        ),
+        if mdm_ipc::portable_dir().is_some() {
+            check(
+                mdm_ipc::portable_browsers(),
+                // i18n: a check of Test browser integration: a portable copy is connected to the browsers only once the person asks (Set it up), as it then writes to this Windows account's settings
+                "This portable copy is connected to the browsers",
+                Some("portable"),
+            )
+        } else {
+            check(
+                true,
+                // i18n: a check of Test browser integration: this is the copy installed with the setup
+                "This is the installed copy, not a portable one",
+                Some("not-installed"),
+            )
+        },
     ];
     if temporary_copy() {
         out.push(check(

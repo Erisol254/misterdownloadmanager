@@ -7032,10 +7032,9 @@ impl OptionsDialog {
                             {
                                 crate::help::open_page(&mdm_ipc::extension::help_doc(why));
                             }
-                            // Not from a portable copy, nor one in a temporary folder: neither
-                            // registers (#818).
-                            if c.why == Some("not-installed")
-                                && mdm_ipc::portable_dir().is_none()
+                            // Not from a copy in a temporary folder, which doesn't register
+                            // (#818); a portable copy is connected by it.
+                            if matches!(c.why, Some("not-installed" | "portable"))
                                 && !crate::extension::temporary_copy()
                                 && winui::button_light(
                                     ui,
