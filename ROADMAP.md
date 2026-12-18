@@ -986,7 +986,8 @@ Released on 2026-12-14: everything below is in version 0.6.0.
 - ✅ Import settings from IDM: **Options → Export / Import... → Import from IDM...** reads
   Internet Download Manager's settings from the Windows account (or a `.reg` export of them, on
   any system): the main and category folders, the categories' file types and sites, your own
-  categories, the file types and excluded sites, connections per download and the clipboard;
+  categories, the file types and excluded sites (both added to MDM's own lists), connections per
+  download and the clipboard;
   every change shown in the import's review before it is made
 - ✅ Tests: the browser popup's icon test waits for the system's answer instead of a 5-second clock
 

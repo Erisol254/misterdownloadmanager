@@ -8,9 +8,11 @@
 //!
 //! What is read, by the names public guides and scripts give the values (never learned from
 //! IDM's program): the main download folder (`LocalPathW`, `LocalPath`), the file types taken
-//! over (`Extensions`), the sites never taken over (`ExceptionServers`), the connections per
-//! download (`MaxConnectionsNumber`), watching the clipboard (`MonitorUrlClipboard`), and each
-//! category (`FoldersTree\<name>`: `mask`, `pathW` / `path`, `forSiteOnly`, `sites`).
+//! over (`Extensions`) and the sites never taken over (`ExceptionServers`), both added to MDM's
+//! own lists (MDM's longer list of types stays whole: nothing it takes is dropped), the
+//! connections per download (`MaxConnectionsNumber`, which IDM writes only once changed),
+//! watching the clipboard (`MonitorUrlClipboard`), and each category (`FoldersTree\<name>`:
+//! `mask`, `pathW` / `path`, `forSiteOnly`, `sites`).
 //!
 //! Reading is never applying: [`incoming`] makes the settings MDM would have with them, as an
 //! import of MDM's own settings would bring them (`settingsio::Incoming`), and the same review
@@ -410,6 +412,21 @@ fn same_words(a: &str, b: &str) -> bool {
     set(a) == set(b)
 }
 
+/// `list` with each word of `more` it doesn't have yet (in any case) added at its end, space
+/// separated: an import adds to MDM's lists, never taking a word off them.
+fn add_words(list: &str, more: &str) -> String {
+    let mut out = list.trim().to_owned();
+    for word in more.split_whitespace() {
+        if !out.split_whitespace().any(|w| w.eq_ignore_ascii_case(word)) {
+            if !out.is_empty() {
+                out.push(' ');
+            }
+            out.push_str(word);
+        }
+    }
+    out
+}
+
 /// `current` with what `found` says put in: the settings MDM would have.
 pub fn apply(current: &Settings, found: &Found) -> Settings {
     let mut s = current.clone();
@@ -425,23 +442,13 @@ pub fn apply(current: &Settings, found: &Found) -> Settings {
         set_dir(&mut s, &Category::General.key(), dir);
     }
     if let Some(types) = &found.types {
-        s.auto_types = types.clone();
+        // Added to MDM's list, never replacing it: IDM's list is usually much shorter, and
+        // replacing it would stop MDM taking hundreds of types it takes today.
+        s.auto_types = add_words(&s.auto_types, types);
     }
     if let Some(excluded) = &found.excluded {
         // Added to MDM's list, never taking one off: a site MDM leaves to the browser stays so.
-        let mut sites = s.excluded_sites.clone();
-        for site in excluded.split_whitespace() {
-            if !sites
-                .split_whitespace()
-                .any(|p| p.eq_ignore_ascii_case(site))
-            {
-                if !sites.is_empty() {
-                    sites.push(' ');
-                }
-                sites.push_str(site);
-            }
-        }
-        s.excluded_sites = sites;
+        s.excluded_sites = add_words(&s.excluded_sites, excluded);
     }
     if let Some(n) = found.max_connections {
         let n = n.clamp(1, mdm_engine::download::MAX_CONNECTIONS_UNLOCKED);
@@ -561,7 +568,7 @@ mod tests {
 
 [HKEY_CURRENT_USER\Software\DownloadManager]
 "ExceptionServers"="*.update.microsoft.com download.windowsupdate.com example.org"
-"Extensions"="3GP 7Z AAC EXE ISO MP4 R0* ZIP"
+"Extensions"="3GP 7Z AAC EXE ISO MP4 PAQ R0* ZIP"
 "LocalPathW"=hex(0):44,00,3a,00,5c,00,44,00,6f,00,77,00,6e,00,6c,00,6f,00,61,\
   00,64,00,73,00,00,00
 "TempPath"="C:\\Users\\Test\\AppData\\Roaming\\IDM\\"
@@ -601,7 +608,10 @@ mod tests {
         let reg = parse(EXPORT).expect("IDM's key");
         let f = found(&reg);
         assert_eq!(f.folder.as_deref(), Some(r"D:\Downloads"));
-        assert_eq!(f.types.as_deref(), Some("3GP 7Z AAC EXE ISO MP4 R0* ZIP"));
+        assert_eq!(
+            f.types.as_deref(),
+            Some("3GP 7Z AAC EXE ISO MP4 PAQ R0* ZIP")
+        );
         assert_eq!(
             f.excluded.as_deref(),
             Some("*.update.microsoft.com download.windowsupdate.com example.org")
@@ -657,7 +667,17 @@ mod tests {
         // A category in another language is found by IDM's number for it.
         assert_eq!(dir("Compressed"), Some(r"D:\Downloads\Archives"));
         assert_eq!(dir("Video"), Some(r"E:\V"));
-        assert_eq!(s.auto_types, "3GP 7Z AAC EXE ISO MP4 R0* ZIP");
+        // IDM's file types are added to MDM's, whose own all stay: PAQ, which only IDM's list
+        // has, once at the end.
+        let types: Vec<&str> = s.auto_types.split_whitespace().collect();
+        for t in current.auto_types.split_whitespace() {
+            assert!(types.contains(&t), "{t} dropped");
+        }
+        for t in ["3GP", "EXE", "R0*", "ZIP", "PAQ"] {
+            assert!(types.contains(&t), "{t} missing");
+        }
+        assert_eq!(types.iter().filter(|t| **t == "PAQ").count(), 1);
+        assert_eq!(types.last(), Some(&"PAQ"));
         assert_eq!(s.max_connections, 16);
         assert!(!s.clipboard_autostart);
         for site in ["*.update.microsoft.com", "example.org"] {

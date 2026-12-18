@@ -181,7 +181,8 @@ computer, or back after a fresh install:
   idm-settings.reg` in a command prompt) and choose that `.reg` file with **Import from a file...**.
   MDM takes: the main download folder (**General**'s), each category's folder and file types (and
   its sites, when it takes files from some sites only), your own categories, the file types MDM
-  takes from the browser, the sites it leaves to the browser (added to MDM's own), the number of
+  takes from the browser (added to MDM's own list, which stays whole), the sites it leaves to the
+  browser (added to MDM's own), the number of
   connections per download and whether the clipboard is watched for links. Nothing else is read:
   not IDM's registration, passwords or download list (**Tasks → Import → From IDM export file...**
   brings the list).
